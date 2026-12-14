@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圖書館偵探社｜失蹤書籍追查任務</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9e5d9;color:#24344b;font-family:"Noto Sans TC",sans-serif}
+header{background:#172b45;color:#f8f1df;padding:28px 7%;border-bottom:5px solid #b84b43}
+header small{letter-spacing:4px;color:#d9b979}
+header h1{font-size:30px;margin:10px 0}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 18px;background:#294461;color:white;font-size:15px}
+button:hover{background:#b84b43}
+nav button{background:#40556b}
+main{max-width:900px;margin:28px auto;padding:0 18px}
+.panel{background:#fffdf6;border:1px solid #d7cdb8;border-radius:14px;padding:25px;margin-bottom:20px;box-shadow:0 5px 15px #24344b12}
+.tag{display:inline-block;background:#f1dfc0;color:#77502d;padding:5px 10px;border-radius:5px;font-size:13px}
+h2{margin-top:8px}
+.case{border-left:5px solid #b84b43;padding:12px 18px;background:#f6f0e4;margin:18px 0}
+input,textarea,select{width:100%;padding:12px;margin:8px 0 16px;border:1px solid #c9c0b0;border-radius:7px;background:white;font:inherit}
+.option{display:block;text-align:left;width:100%;margin:9px 0;background:#e9edf0;color:#24344b}
+.option:hover{background:#d8e1e8}
+.result{padding:15px;background:#e7efe8;border-radius:8px;margin-top:15px}
+.hidden{display:none}
+footer{text-align:center;padding:30px;color:#687586;font-size:13px}
+.score{float:right;color:#b84b43;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+  <small>LIBRARY DETECTIVE AGENCY</small>
+  <h1>🕵️ 圖書館偵探社</h1>
+  <div>失蹤書籍追查任務｜主題分析特別行動</div>
+  <nav>
+    <button onclick="show('home')">案件首頁</button>
+    <button onclick="show('cases')">案件調查</button>
+    <button onclick="show('rules')">分類原則檔案</button>
+    <button onclick="show('record')">偵探紀錄簿</button>
+  </nav>
+</header>
+
+<main>
+<section id="home" class="panel">
+  <span class="tag">機密案件 001</span>
+  <h2>📁 圖書館發生了一起失蹤事件！</h2>
+  <p>圖書館裡有一批書籍失去了正確的分類位置。館長需要你的協助，找出每本書真正討論的主題，並替它們找到正確的分類方向。</p>
+  <div class="case">
+    <b>任務目標</b>
+    <p>閱讀案件線索、辨識書籍主題、運用中圖法分類原則，完成所有調查。</p>
+  </div>
+  <p>偵探姓名：</p>
+  <input id="detective" placeholder="輸入你的偵探代號">
+  <button onclick="start()">開始調查 →</button>
+</section>
+
+<section id="cases" class="hidden">
+  <div class="panel">
+    <span class="tag">案件調查室</span>
+    <span class="score" id="score">得分：0</span>
+    <h2 id="caseTitle">案件一：失蹤的書籍</h2>
+    <div class="case" id="clue"></div>
+    <h3>🔎 你認為這本書最主要的主題是？</h3>
+    <div id="options"></div>
+    <div id="feedback"></div>
+    <button id="next" class="hidden" onclick="nextCase()">下一個案件 →</button>
+  </div>
+</section>
+
+<section id="rules" class="hidden">
+  <div class="panel">
+    <span class="tag">偵探資料庫</span>
+    <h2>📚 中圖法五項分類原則</h2>
+    <p>分類時，必須分析書籍真正討論的內容。以下五項原則是判斷依據，並非固定的執行順序。</p>
+    <div class="case"><b>01｜先依主題再依形式</b><p>優先根據圖書討論的主題分類，再考慮其表現形式。例如一本鳥類圖鑑，應先考慮鳥類主題。</p></div>
+    <div class="case"><b>02｜入特定類號</b><p>當書籍集中討論明確的專門主題，而分類表有特定類目時，優先使用該特定類目。</p></div>
+    <div class="case"><b>03｜應用原則</b><p>當書籍討論某一學科的知識如何應用於另一領域時，通常依應用的領域分類，仍須遵循類表規定。</p></div>
+    <div class="case"><b>04｜側重／在前原則</b><p>多個主題有輕重之分時，依內容側重分類；若主題平等並列，則考慮在前或篇幅較多者。</p></div>
+    <div class="case"><b>05｜涵蓋原則</b><p>當一本書討論多個相關主題，且有較廣泛的上位類目可以涵蓋時，可歸入該上位類目。</p></div>
+    <h3>中圖法十大類</h3>
+    <ol>
+      <li>000 總類</li><li>100 哲學類</li>
+      <li>200 宗教類</li><li>300 科學類</li>
+      <li>400 應用科學類</li><li>500 社會科學類</li>
+      <li>600 中國史地類</li><li>700 世界史地類</li>
+      <li>800 語文類</li><li>900 藝術類</li>
+    </ol>
+    <p><small>實際細分類號仍應查閱中圖法詳表與相關註釋。</small></p>
+  </div>
+</section>
+
+<section id="record" class="hidden">
+  <div class="panel">
+    <span class="tag">偵探個人檔案</span>
+    <h2>🗂 調查紀錄簿</h2>
+    <p id="nameRecord">偵探：尚未登記</p>
+    <h3 id="finalScore">目前得分：0</h3>
+    <p id="progress">完成案件：0 / 5</p>
+    <button onclick="resetGame()">重新開始調查</button>
+  </div>
+</section>
+</main>
+<footer>圖書館偵探社 © 主題分析學習專案</footer>
+
+<script>
+const data=[
+ {title:"案件一：臺灣鳥類圖鑑",clue:"這本書介紹臺灣常見鳥類的外型、習性、棲息環境，並附有大量鳥類照片。",q:"最適合優先考慮哪一種分類方向？",a:["鳥類相關主題","一般圖鑑形式","美術攝影"],correct:0,why:"先依主題再依形式：雖然它是圖鑑，但應優先考慮書籍討論的鳥類主題。"},
+ {title:"案件二：蝴蝶觀察指南",clue:"這本書專門介紹蝴蝶的種類、生活史與生態特徵。",q:"分類時應優先考慮哪個方向？",a:["一般自然科學","蝴蝶的特定主題","百科全書"],correct:1,why:"入特定類號：內容集中於明確的蝴蝶主題，應優先查找相關特定類目。"},
+ {title:"案件三：人工智慧與醫療",clue:"這本書討論人工智慧技術如何應用於醫療診斷及醫療服務。",q:"這本書的分類判斷應注意哪項原則？",a:["應用原則","在前原則","涵蓋原則"],correct:0,why:"應用原則：重點是人工智慧知識應用於醫療領域，實際分類仍要查閱類表。"},
+ {title:"案件四：習慣與心理",clue:"書籍同時談到習慣、自我實現及行為心理學，內容主要聚焦在習慣如何形成。",q:"判斷主要分類時，應優先考慮？",a:["涵蓋原則","側重原則","形式分類"],correct:1,why:"側重原則：多個主題有輕重之分時，應依內容真正側重的主題分類。"},
+ {title:"案件五：永續發展議題",clue:"書籍廣泛介紹永續發展的多個面向，包括社會、經濟與環境議題。",q:"當多個相關主題可由較廣泛的類目涵蓋時，應考慮？",a:["入特定類號","先依形式","涵蓋原則"],correct:2,why:"涵蓋原則：多個相關主題沒有單一狹窄類目能完整表達時，可考慮較廣泛的上位類目。"}
+];
+let index=0,score=0,done=0,answered=false,name="";
+function show(id){
+ ["home","cases","rules","record"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ updateRecord();
+}
+function start(){
+ name=document.getElementById("detective").value.trim()||"無名偵探";
+ index=0;score=0;done=0;
+ show("cases");render();
+}
+function render(){
+ answered=false;
+ let c=data[index];
+ document.getElementById("caseTitle").textContent=c.title;
+ document.getElementById("clue").textContent="案件線索："+c.clue;
+ document.getElementById("score").textContent="得分："+score;
+ document.getElementById("feedback").innerHTML="";
+ document.getElementById("next").classList.add("hidden");
+ let area=document.getElementById("options");area.innerHTML="";
+ c.a.forEach((v,i)=>{
+  let b=document.createElement("button");
+  b.className="option";b.textContent=(i+1)+". "+v;
+  b.onclick=()=>answer(i);area.appendChild(b);
+ });
+}
+function answer(n){
+ if(answered)return;answered=true;
+ let c=data[index],correct=n===c.correct;
+ if(correct)score+=20;
+ done++;
+ document.getElementById("score").textContent="得分："+score;
+ document.getElementById("feedback").innerHTML=
+ `<div class="result"><b>${correct?"✓ 推理正確！":"✕ 推理尚未命中"}</b><p>${c.why}</p><p>正確答案：${c.a[c.correct]}</p></div>`;
+ document.getElementById("next").classList.remove("hidden");
+ document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+}
+function nextCase(){
+ index++;
+ if(index>=data.length){
+  document.getElementById("caseTitle").textContent="🎉 所有案件調查完成！";
+  document.getElementById("clue").textContent="恭喜你完成五項案件，已經掌握基本的主題分析判斷方式。";
+  document.getElementById("options").innerHTML="";
+  document.getElementById("feedback").innerHTML=`<div class="result">最終得分：${score} / 100</div>`;
+  document.getElementById("next").classList.add("hidden");
+  updateRecord();return;
+ }
+ render();
+}
+function updateRecord(){
+ document.getElementById("nameRecord").textContent="偵探："+(name||"尚未登記");
+ document.getElementById("finalScore").textContent="目前得分："+score;
+ document.getElementById("progress").textContent="完成案件："+done+" / 5";
+}
+function resetGame(){
+ name="";score=0;done=0;index=0;
+ document.getElementById("detective").value="";
+ show("home");
+}
+</script>
+</body>
+</html>
